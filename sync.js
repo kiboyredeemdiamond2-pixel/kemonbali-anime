@@ -1,5 +1,5 @@
 // Auto Sync Animasu -> KemonAnime (100% cloud, GitHub Actions)
-// sync-trigger: 2026-11-30T09:20Z (jalankan ulang setelah upgrade D1)
+// sync-trigger: 2026-11-30T09:35Z run-2 tutup anime tanpa episode
 // Strategi hemat kuota:
 //  1. Arsip (sedang tayang + selesai tayang) -> poster, tipe, status
 //  2. Kategori REST -> peta id kategori = slug anime

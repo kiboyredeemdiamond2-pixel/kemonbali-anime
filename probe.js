@@ -1,28 +1,38 @@
 const LOG_API = "https://kemonbali.bid/api/sync-log";
 const KEY = "kemonbali-secret-anime-sync-2026";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const H = { "User-Agent": UA, "Accept": "*/*", "Accept-Language": "id-ID,id;q=0.9" };
-const ID = 242351;
-const tests = [
-  ["ajax root", "https://animasu.love/wp-admin/admin-ajax.php"],
-  ["ajax getplayer", "https://animasu.love/wp-admin/admin-ajax.php?action=get_player&id=" + ID],
-  ["ajax mirror", "https://animasu.love/wp-admin/admin-ajax.php?action=get_mirror&id=" + ID],
-  ["ajax episode", "https://animasu.love/wp-admin/admin-ajax.php?action=get_episode&id=" + ID],
-  ["ajax post", "https://animasu.love/wp-admin/admin-ajax.php?action=get_post&id=" + ID],
-  ["wp-json root", "https://animasu.love/wp-json/"],
-  ["rest posts id", "https://animasu.love/wp-json/wp/v2/posts/" + ID],
-];
+const H = { "User-Agent": UA, "Accept": "text/html,*/*" };
+function parse(t) {
+  const pm = t.match(/<div class="player-embed"[^>]*>\s*<iframe[^>]+src="([^"]+)/);
+  const sel = t.match(/<select class="mirror"[\s\S]*?<\/select>/);
+  const servers = [];
+  if (sel) {
+    const re = /<option value="([^"]+)"[^>]*>([\s\S]*?)<\/option>/g;
+    let m;
+    while ((m = re.exec(sel[0])) !== null) {
+      if (!m[1]) continue;
+      let d = "";
+      try { d = Buffer.from(m[1], "base64").toString("utf8"); } catch (e) { continue; }
+      const s = d.match(/src="([^"]+)"/);
+      if (s && !servers.some(x => x.url === s[1])) servers.push({ name: m[2].replace(/<[^>]+>/g, "").trim(), url: s[1] });
+    }
+  }
+  return { main: pm ? pm[1] : (servers[0] ? servers[0].url : ""), servers };
+}
+const slugs = ["nonton-kanata-kara-episode-9", "nonton-one-piece-episode-1000", "nonton-sousou-no-frieren-episode-1"];
 async function main() {
   const out = [];
-  for (const [n, u] of tests) {
+  for (const s of slugs) {
+    const u = "https://animasu-love.translate.goog/" + s + "/?_x_tr_sl=id&_x_tr_tl=en&_x_tr_hl=en";
     try {
       const r = await fetch(u, { headers: H });
       const t = await r.text();
-      out.push({ n, s: r.status, b: t.length, player: /blogger\.com\/video|vidhide|yourupload|mega\.nz|abyssplayer/.test(t), head: t.slice(0, 80).replace(/\s+/g, " ") });
-    } catch (e) { out.push({ n, err: String(e.message).slice(0, 40) }); }
-    await new Promise((r) => setTimeout(r, 700));
+      const p = parse(t);
+      out.push({ s, status: r.status, b: t.length, main: p.main.slice(0, 55), n: p.servers.length });
+    } catch (e) { out.push({ s, err: String(e.message).slice(0, 50) }); }
+    await new Promise((r) => setTimeout(r, 800));
   }
   console.log(JSON.stringify(out));
-  await fetch(LOG_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + KEY }, body: JSON.stringify({ ok: false, catalog: 0, animes: 0, episodes: 0, error: "AJAXPROBE " + JSON.stringify(out), sample: "probe" }) });
+  await fetch(LOG_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + KEY }, body: JSON.stringify({ ok: false, catalog: 0, animes: 0, episodes: 0, error: "TRPROBE " + JSON.stringify(out), sample: "probe" }) });
 }
 main();

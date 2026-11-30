@@ -104,9 +104,9 @@ async function scanEpisodes() {
       const mm = loc.match(/animasu\.love\/nonton-([^\/]+)\/$/);
       if (!mm) continue;
       const epSlug = mm[1];
-      const aSlug = animeSlugOf(epSlug);
+      const aSlug = animeSlugOf("nonton-" + epSlug);
       if (!byAnime.has(aSlug)) byAnime.set(aSlug, []);
-      byAnime.get(aSlug).push(epSlug);
+      byAnime.get(aSlug).push("nonton-" + epSlug);
     }
     log("sitemap", sm.split("/").pop(), "episode total:", [...byAnime.values()].reduce((n, a) => n + a.length, 0));
     await sleep(200);
@@ -182,7 +182,10 @@ async function main() {
           episode_slug: epSlug,
           // player: halaman animasu asli dalam iframe (tanpa X-Frame-Options)
           stream_url: BASE + "/" + epSlug + "/",
-          servers_json: JSON.stringify([{ name: "Animasu", url: BASE + "/" + epSlug + "/" }]),
+          servers_json: JSON.stringify([
+            { name: "Animasu", url: BASE + "/" + epSlug + "/" },
+            { name: "Animasu (cadangan)", url: "https://v2.animasu.work/" + epSlug + "/" },
+          ]),
         });
       }
     }

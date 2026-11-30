@@ -4,34 +4,24 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const H = { "User-Agent": UA, "Accept": "text/html,*/*", "Accept-Language": "id-ID,id;q=0.9" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = [];
-const ID = 242351;
-const tests = [
-  ["feed ?p", "https://animasu.love/feed/?p=" + ID],
-  ["comments feed", "https://animasu.love/comments/feed/?p=" + ID],
-  ["?p&embed", "https://animasu.love/?p=" + ID + "&embed=1"],
-  ["?p trailing slash", "https://animasu.love/?p=" + ID + "/"],
-  ["encoded ?", "https://animasu.love/%3Fp=" + ID],
-  ["?p with amp", "https://animasu.love/?p=" + ID + "&amp;x=1"],
-  ["?p double slash", "https://animasu.love//?p=" + ID],
-  ["index.php?p", "https://animasu.love/index.php?p=" + ID],
-  ["?p&preview", "https://animasu.love/?p=" + ID + "&preview=1"],
-  ["pencarian embed", "https://animasu.love/pencarian/?p=" + ID],
-  ["?page_id", "https://animasu.love/?page_id=" + ID],
-  ["wp-json content", "https://animasu.love/wp-json/wp/v2/posts/" + ID + "?_fields=content"],
-  ["wp-json context edit", "https://animasu.love/wp-json/wp/v2/posts/" + ID + "?context=edit"],
-  ["?p&_json", "https://animasu.love/?p=" + ID + "&_json=1"],
-  ["wp-json posts cat content", "https://animasu.love/wp-json/wp/v2/posts?categories=8790&per_page=1&_fields=content,meta"],
-];
+const slugs = ["nonton-kanata-kara-episode-9","nonton-one-piece-episode-1000","nonton-high-school-dxd-born-ishibumi-ichiei-kanzen-kanshuu-mousou-bakuyou-kaijo-original-video-episode-6"];
 async function main() {
-  for (const [name, url] of tests) {
-    try {
-      const r = await fetch(url, { headers: H, redirect: "follow" });
-      const t = await r.text();
-      out.push({ name, s: r.status, b: t.length, iframe: /blogger\.com\/video|yourupload|mega\.nz|abyssplayer|pembed/.test(t), mirror: /class="mirror"/.test(t) });
-    } catch (e) { out.push({ name, err: String(e.message || e).slice(0, 50) }); }
-    await sleep(1200);
+  for (const s of slugs) {
+    for (const host of ["animasu.work","v2.animasu.work"]) {
+      const url = "https://" + host + "/" + s + "/";
+      try {
+        const r = await fetch(url, { headers: H });
+        const t = await r.text();
+        const pm = t.match(/<div class="player-embed"[^>]*>\s*<iframe[^>]+src="([^"]+)"/);
+        const sel = t.match(/<select class="mirror"[\s\S]*?<\/select>/);
+        let n = 0;
+        if (sel) n = (sel[0].match(/<option value="/g) || []).length;
+        out.push({ host, s, status: r.status, b: t.length, main: pm ? pm[1].slice(0, 60) : null, mirrors: n });
+      } catch (e) { out.push({ host, s, err: String(e.message).slice(0, 40) }); }
+      await sleep(1000);
+    }
   }
   console.log(JSON.stringify(out));
-  await fetch(LOG_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + KEY }, body: JSON.stringify({ ok: false, catalog: 0, animes: 0, episodes: 0, error: "PROBE8 " + JSON.stringify(out), sample: "probe" }) });
+  await fetch(LOG_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + KEY }, body: JSON.stringify({ ok: false, catalog: 0, animes: 0, episodes: 0, error: "PROBE9 " + JSON.stringify(out), sample: "probe" }) });
 }
 main();

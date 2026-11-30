@@ -128,6 +128,20 @@ function titleFromSlug(slug) {
   return String(slug || "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim();
 }
 
+// Ambil poster dari halaman episode (dipakai kalau kartu arsip tidak menyediakan poster)
+const POSTER_RE = /https?:\/\/i\d\.wp\.com\/animasu\.love\/wp-content\/uploads\/[^"'\s]+?\.(?:jpg|jpeg|png|webp)/i;
+const POSTER_RE2 = /https?:\/\/animasu\.love\/wp-content\/uploads\/[^"'\s]+?\.(?:jpg|jpeg|png|webp)/i;
+async function fetchPoster(epSlug) {
+  if (!epSlug) return "";
+  try {
+    const r = await fetch(BASE + "/" + epSlug + "/", { headers: HEADERS });
+    if (!r.ok) return "";
+    const html = await r.text();
+    const m = html.match(POSTER_RE) || html.match(POSTER_RE2);
+    return m ? m[0] : "";
+  } catch (e) { return ""; }
+}
+
 async function pool(items, size, fn) {
   let i = 0;
   const workers = [];
@@ -279,6 +293,18 @@ async function main() {
 
     const animes = [];
     const episodes = [];
+    // peta judul-ternormalisasi dari arsip -> supaya slug kategori yang berbeda
+    // (mis. "hotel-inhumans-season-2") memakai slug + poster arsip ("hotel-inhumans-s2")
+    const normTitle = (s) => String(s || "").toLowerCase()
+      .replace(/&#8217;|&#039;|&#8220;|&#8221;|&#038;/g, "")
+      .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+    const archiveByTitle = new Map();
+    for (const c of catalog.values()) {
+      const k = normTitle(c.title);
+      if (k && !archiveByTitle.has(k)) archiveByTitle.set(k, c);
+    }
+
+    const aliasSlug = new Map(); // slug kategori -> slug arsip kanonik
     for (let idx = 0; idx < limited.length; idx++) {
       const slug = limited[idx];
       const c = catalog.get(slug) || {};
@@ -286,33 +312,46 @@ async function main() {
       const eps = epsByAnime.get(slug) || [];
       const known = state.get(slug);
 
+      // kalau slug ini bukan dari arsip, coba temukan padanan arsip lewat judul
+      let base = c;
+      if (!c.poster) {
+        const guess = normTitle(c.title || (cat && cat.name) || titleFromSlug(slug));
+        const alt = guess ? archiveByTitle.get(guess) : null;
+        if (alt && alt.poster && alt.slug !== slug) {
+          base = alt;
+          aliasSlug.set(slug, alt.slug);
+        }
+      }
+
+      const canonSlug = base.slug || slug;
       const next = {
-        slug,
+        slug: canonSlug,
         sort_rank: idx,
-        title: c.title || (cat && cat.name) || titleFromSlug(slug),
-        poster: c.poster || "",
-        type: c.type || "TV",
-        status: c.status || "Ongoing",
-        latest_episode: c.latest_episode || (eps.length ? epLabel(eps[eps.length - 1].slug, eps[eps.length - 1].title) : ""),
+        title: base.title || c.title || (cat && cat.name) || titleFromSlug(slug),
+        poster: base.poster || "",
+        type: base.type || c.type || "TV",
+        status: base.status || c.status || "Ongoing",
+        latest_episode: c.latest_episode || base.latest_episode || (eps.length ? epLabel(eps[eps.length - 1].slug, eps[eps.length - 1].title) : ""),
         synopsis: "",
         rating: "",
         genres: "",
       };
 
-      const changed = !known
-        || String(known.poster || "") !== String(next.poster || "")
-        || String(known.status || "") !== String(next.status || "")
-        || String(known.type || "") !== String(next.type || "")
-        || String(known.latest_episode || "") !== String(next.latest_episode || "")
-        || Number(known.sort_rank === undefined ? -1 : known.sort_rank) !== Number(idx);
+      const knownCanon = state.get(canonSlug) || known;
+      const changed = !knownCanon
+        || String(knownCanon.poster || "") !== String(next.poster || "")
+        || String(knownCanon.status || "") !== String(next.status || "")
+        || String(knownCanon.type || "") !== String(next.type || "")
+        || String(knownCanon.latest_episode || "") !== String(next.latest_episode || "")
+        || Number(knownCanon.sort_rank === undefined ? -1 : knownCanon.sort_rank) !== Number(idx);
 
       if (changed) animes.push(next);
 
-      if (known && Number(known.n_eps || 0) === eps.length && eps.length > 0) { report.skipped++; continue; }
+      if (knownCanon && Number(knownCanon.n_eps || 0) === eps.length && eps.length > 0) { report.skipped++; continue; }
 
       for (const e of eps) {
         episodes.push({
-          anime_slug: slug,
+          anime_slug: canonSlug,
           episode_number: epNum(e.slug) || epLabel(e.slug, e.title),
           episode_title: epLabel(e.slug, e.title),
           episode_slug: e.slug,
@@ -323,6 +362,26 @@ async function main() {
           ]),
         });
       }
+    }
+
+    // fallback poster: ambil dari halaman episode untuk anime yang masih kosong
+    const needPoster = animes.filter((a) => !a.poster);
+    if (needPoster.length) {
+      const epBySlug = new Map();
+      for (const e of episodes) if (!epBySlug.has(e.anime_slug)) epBySlug.set(e.anime_slug, e.episode_slug);
+      let filled = 0;
+      await pool(needPoster, 6, async (a) => {
+        let ep = epBySlug.get(a.slug);
+        if (!ep) {
+          const st = state.get(a.slug);
+          if (st && st.sample_ep) ep = st.sample_ep;
+        }
+        if (!ep) return;
+        const p = await fetchPoster(ep);
+        if (p) { a.poster = p; filled++; }
+      });
+      log("poster diisi dari halaman episode:", filled, "dari", needPoster.length);
+      report.posterFilled = filled;
     }
 
     if (episodes.length > MAX_EPISODES) {

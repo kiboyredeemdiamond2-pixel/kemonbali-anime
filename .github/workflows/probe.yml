@@ -1,0 +1,25 @@
+name: Probe IP
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/probe.yml"
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Cek akses halaman episode
+        run: |
+          echo "== status halaman episode =="
+          curl -s -o /tmp/ep.html -w "%{http_code}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" -H "Accept-Language: id-ID,id;q=0.9" "https://animasu.love/nonton-pokemon-2023-episode-154/"
+          echo "== ukuran =="
+          wc -c /tmp/ep.html
+          echo "== jumlah iframe =="
+          grep -o "<iframe" /tmp/ep.html | wc -l
+          echo "== player ditemukan =="
+          grep -oE "https://www\.blogger\.com/video\.g\?token=[A-Za-z0-9_-]+" /tmp/ep.html | head -2
+          echo "== opsi mirror (base64) =="
+          grep -oE "<option[^>]*value=\"[A-Za-z0-9+/=]{40,}\"" /tmp/ep.html | head -2 | cut -c1-60

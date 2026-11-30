@@ -178,14 +178,23 @@ async function haveEps(slugs) {
   return have;
 }
 
+let QUOTA_HIT = false;
+
 async function push(payload) {
+  if (QUOTA_HIT) return { skipped: true };
   const r = await fetch(TARGET_API, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY },
     body: JSON.stringify(payload),
   });
-  if (!r.ok) throw new Error("push gagal " + r.status + " " + (await r.text()).slice(0, 200));
-  return r.json();
+  if (r.ok) return r.json();
+  const txt = (await r.text()).slice(0, 300);
+  if (/row write limit|exceeded D1/i.test(txt)) {
+    QUOTA_HIT = true;
+    log("KUOTA D1 HABIS - sisa dikirim pada run berikutnya");
+    return { quota: true };
+  }
+  throw new Error("push gagal " + r.status + " " + txt);
 }
 
 async function main() {
@@ -344,6 +353,7 @@ async function main() {
     log("push selesai");
 
     report.ok = true;
+    if (QUOTA_HIT) { report.partial = true; report.sample = "kuota D1 habis, lanjut otomatis besok"; }
     report.durasi_detik = Math.round((Date.now() - started) / 1000);
     log("SELESAI", JSON.stringify(report));
   } catch (err) {

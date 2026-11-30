@@ -1,0 +1,40 @@
+name: Probe IP
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Coba berulang
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          OUT=""
+          for S in "nonton-pokemon-2023-episode-154" "nonton-inazuma-eleven-ares-no-tenbin-episode-13"; do
+            for i in 1 2 3 4 5; do
+              CODE=$(curl -s -o /tmp/e.html -w "%{http_code}" -A "$UA" -H "Accept-Language: id-ID,id;q=0.9" -H "Referer: https://animasu.love/" "https://animasu.love/$S/")
+              SIZE=$(wc -c < /tmp/e.html)
+              IF=$(grep -c "blogger.com/video.g" /tmp/e.html || true)
+              OUT="$OUT $S#$i=$CODE/$SIZE/if$IF"
+              if [ "$CODE" = "200" ] && [ "$IF" != "0" ]; then break; fi
+              sleep 10
+            done
+          done
+          echo "$OUT" > probe-result.txt
+          cat probe-result.txt
+      - name: Simpan
+        run: |
+          git config user.name "openbot-probe"
+          git config user.email "probe@example.com"
+          git add probe-result.txt
+          git commit -m "Probe retry $(date -u +%H:%M)" || true
+          git push

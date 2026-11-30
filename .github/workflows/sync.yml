@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "sync.js"
 
 concurrency:
   group: sync-animasu

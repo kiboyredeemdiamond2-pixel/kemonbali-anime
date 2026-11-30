@@ -114,32 +114,6 @@ async function scanCategories() {
   return byId;
 }
 
-// ---------- fallback: ambil episode dari halaman anime ----------
-// Sebagian besar slug arsip beda dengan slug kategori (mis. black-clover-s2 vs
-// black-clover-season-2), sehingga episodenya tidak terpetakan lewat kategori.
-const STOP_TOKENS = new Set(["sub", "indo", "indonesia", "the", "part", "season", "movie", "episode", "shinsaku", "batch", "lengkap", "uncensored", "dub", "ova", "special", "spesial", "final", "cour"]);
-function slugTokens(slug) {
-  return String(slug || "").toLowerCase().split(/[^a-z0-9]+/)
-    .filter((t) => t.length > 3 && !STOP_TOKENS.has(t) && !/^s\d+$/.test(t) && !/^\d+$/.test(t));
-}
-
-async function fallbackEps(slug) {
-  const html = await getText(BASE + "/anime/" + slug + "/");
-  if (!html) return [];
-  const map = new Map();
-  const re = /\/nonton-([a-z0-9\-]+)\//g;
-  let m;
-  while ((m = re.exec(html)) !== null) if (!map.has(m[1])) map.set(m[1], { slug: m[1], title: "" });
-  const list = [...map.values()];
-  // buang episode milik anime lain yang ikut tampil di halaman (mis. sidebar/terkait)
-  const tk = slugTokens(slug);
-  if (tk.length) {
-    const own = list.filter((e) => tk.some((t) => e.slug.includes(t)));
-    if (own.length) return own;
-  }
-  return list;
-}
-
 function epNum(slug) {
   const m = String(slug || "").match(/-episode-([0-9]+(?:\.[0-9]+)?)$/);
   return m ? m[1] : "";
@@ -289,20 +263,6 @@ async function main() {
       if (pagesRead % 100 === 0) log("post hal", p, "episode:", totalPosts);
     });
     log("episode terbaca:", totalPosts, "anime:", epsByAnime.size);
-
-    // 3b) fallback: anime tanpa episode -> baca halaman anime-nya
-    const missing = [...catalog.keys()].filter((s) => !(epsByAnime.get(s) || []).length);
-    if (missing.length) {
-      log("fallback: anime tanpa episode:", missing.length);
-      let done = 0;
-      await pool(missing, 8, async (s) => {
-        const list = await fallbackEps(s);
-        if (list.length) epsByAnime.set(s, list);
-        done++;
-        if (done % 500 === 0) log("fallback", done, "/", missing.length);
-      });
-      log("fallback selesai, anime berisi episode:", epsByAnime.size);
-    }
 
     // 4) gabung katalog
     const slugs = [];

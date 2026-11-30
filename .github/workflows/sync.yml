@@ -1,7 +1,8 @@
 name: Auto Sync Animasu
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    # 00:20 UTC (07:20 WIB) - setelah kuota tulis D1 reset
+    - cron: "20 0 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,7 +16,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +26,7 @@ jobs:
         env:
           ONGOING_PAGES: "30"
           DONE_PAGES: "520"
-          MAX_ANIME: "6000"
+          MAX_ANIME: "6500"
           MAX_POST_PAGES: "800"
+          MAX_EPISODES: "60000"
         run: node sync.js

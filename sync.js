@@ -224,10 +224,7 @@ async function main() {
     // push anime (dengan prune di batch terakhir)
     for (let i = 0; i < animes.length; i += 40) {
       const batch = animes.slice(i, i + 40);
-      const last = i + 40 >= animes.length;
-      const payload = { animes: batch, episodes: [] };
-      if (last) payload.prune_ts = pruneTs;
-      const r = await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify(payload) });
+      const r = await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify({ animes: batch, episodes: [] }) });
       if (!r.ok) throw new Error("push anime gagal " + r.status + " " + (await r.text()));
       log("push anime", i, r.status);
     }
@@ -237,6 +234,12 @@ async function main() {
       if (i % 2000 === 0) log("push episode", i);
     }
     log("push episode selesai:", episodes.length);
+
+    // prune anime lama yang tidak muncul lagi di sumber (dilakukan terpisah)
+    try {
+      const rp = await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify({ animes: [], episodes: [], prune_ts: pruneTs }) });
+      log("prune:", rp.status, await rp.text());
+    } catch (e) { log("prune gagal", String(e)); }
 
     report.ok = true;
     report.durasi_detik = Math.round((Date.now() - started) / 1000);

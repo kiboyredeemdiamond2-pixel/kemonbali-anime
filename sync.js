@@ -1,6 +1,4 @@
 // Auto Sync Animasu -> KemonAnime (100% cloud, GitHub Actions)
-// Sumber: halaman pencarian animasu (katalog) + sitemap (daftar episode lengkap).
-// Player diputar lewat iframe halaman animasu (halaman itu tidak punya X-Frame-Options).
 const BASE = "https://animasu.love";
 const TARGET_API = "https://kemonbali.bid/api/push-anime";
 const LOG_API = "https://kemonbali.bid/api/sync-log";
@@ -26,93 +24,79 @@ async function getText(url, tries) {
       const r = await fetch(url, { headers: HEADERS });
       if (r.ok) return await r.text();
       if (r.status === 404) return "";
-      await sleep(1500);
-    } catch (e) { await sleep(1500); }
+      await sleep(1200);
+    } catch (e) { await sleep(1200); }
   }
   return "";
 }
 
-function animeSlugOf(epSlug) {
-  return epSlug.replace(/^nonton-/, "").replace(/-episode-[0-9.]+$/, "").replace(/-movie-[0-9]+$/, "-movie");
-}
+const CARD_RE = /<div class="bs">\s*<div class="bsx">\s*<a href="https:\/\/animasu\.love\/anime\/([^\/"]+)\/"[^>]*title="([^"]*)"[\s\S]*?<div class="typez([^"]*)">([^<]*)<\/div>[\s\S]*?<span class="epx">([^<]*)<\/span>[\s\S]*?<span class="sb([^"]*)">([\s\S]*?)<\/span>[\s\S]*?<img src="([^"]+)"[\s\S]*?<div class="tt">\s*([^<]+?)\s*<\/div>/g;
 
-// ---------- 1. Katalog anime: sitemap (lengkap) + kartu pencarian (poster/tipe) ----------
-async function scanCatalogSitemap() {
-  const index = await getText(BASE + "/wp-sitemap.xml", 2);
-  if (!index) return new Map();
-  const maps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => /anime-sitemap\d*\.xml$/.test(u));
-  const map = new Map();
-  for (const sm of maps) {
-    const xml = await getText(sm, 2);
-    if (!xml) continue;
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    for (const loc of locs) {
-      const mm = loc.match(/animasu\.love\/anime\/([^\/]+)\/$/);
-      if (!mm) continue;
-      const slug = mm[1];
-      if (!map.has(slug)) map.set(slug, { slug, title: "", poster: "", type: "TV", latest_episode: "" });
-    }
-    log("sitemap anime", sm.split("/").pop(), "total:", map.size);
-    await sleep(150);
+function parseCards(html, statusDefault) {
+  const out = [];
+  let m;
+  CARD_RE.lastIndex = 0;
+  while ((m = CARD_RE.exec(html)) !== null) {
+    const sb = strip(m[7]);
+    let status = statusDefault;
+    if (/Selesai/i.test(sb)) status = "Completed";
+    else if (/Sedang|RAW|🔥/i.test(sb)) status = "Ongoing";
+    out.push({
+      slug: m[1],
+      title: strip(m[9]) || strip(m[2]),
+      type: strip(m[4]) || "TV",
+      latest_episode: strip(m[5]),
+      poster: m[8],
+      status,
+    });
   }
-  return map;
+  return out;
 }
 
-async function scanCatalogCards(maxPages) {
+// halaman arsip dengan pagination ?halaman=N
+async function scanArchive(pathBase, statusDefault, maxPages) {
   const map = new Map();
   for (let p = 1; p <= maxPages; p++) {
-    const url = p === 1 ? BASE + "/pencarian/?urutan=update" : BASE + "/pencarian/page/" + p + "/?urutan=update";
+    const url = BASE + pathBase + (p === 1 ? "" : "?halaman=" + p);
     const html = await getText(url, 2);
     if (!html) break;
-    const re = /<div class="bs">\s*<div class="bsx">\s*<a href="https:\/\/animasu\.love\/anime\/([^\/"]+)\/"[^>]*title="([^"]*)"[\s\S]*?<div class="typez([^"]*)">([^<]*)<\/div>[\s\S]*?<span class="epx">([^<]*)<\/span>[\s\S]*?<img src="([^"]+)"[\s\S]*?<div class="tt">\s*([^<]+?)\s*<\/div>/g;
-    let m, found = 0;
-    while ((m = re.exec(html)) !== null) {
-      const slug = m[1];
-      if (map.has(slug)) continue;
-      map.set(slug, {
-        slug,
-        title: strip(m[7]) || strip(m[2]) || slug,
-        type: strip(m[4]) || "TV",
-        latest_episode: strip(m[5]),
-        poster: m[6],
-      });
-      found++;
+    const cards = parseCards(html, statusDefault);
+    let added = 0;
+    for (const c of cards) {
+      if (!c.slug || map.has(c.slug)) continue;
+      map.set(c.slug, c);
+      added++;
     }
-    log("kartu hal", p, "baru:", found, "total:", map.size);
-    if (found === 0) break;
+    log(pathBase, "hal", p, "kartu:", cards.length, "baru:", added, "total:", map.size);
+    if (cards.length === 0 || added === 0) break;
     await sleep(300);
   }
   return map;
 }
 
-function titleFromSlug(slug) {
-  return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim();
-}
-
-// ---------- 2. Daftar episode lengkap dari sitemap ----------
+// daftar episode lengkap dari sitemap
 async function scanEpisodes() {
   const index = await getText(BASE + "/wp-sitemap.xml", 2);
   if (!index) return new Map();
-  const maps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const postMaps = maps.filter((u) => /post-sitemap\d*\.xml$/.test(u));
+  const maps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => /post-sitemap\d*\.xml$/.test(u));
   const byAnime = new Map();
-  for (const sm of postMaps) {
+  for (const sm of maps) {
     const xml = await getText(sm, 2);
     if (!xml) continue;
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     for (const loc of locs) {
       const mm = loc.match(/animasu\.love\/nonton-([^\/]+)\/$/);
       if (!mm) continue;
-      const epSlug = mm[1];
-      const aSlug = animeSlugOf("nonton-" + epSlug);
+      const epSlug = "nonton-" + mm[1];
+      const aSlug = mm[1].replace(/-episode-[0-9.]+$/, "").replace(/-movie-\d+$/, "-movie");
       if (!byAnime.has(aSlug)) byAnime.set(aSlug, []);
-      byAnime.get(aSlug).push("nonton-" + epSlug);
+      const list = byAnime.get(aSlug);
+      if (list.indexOf(epSlug) === -1) list.push(epSlug);
     }
-    log("sitemap", sm.split("/").pop(), "episode total:", [...byAnime.values()].reduce((n, a) => n + a.length, 0));
-    await sleep(200);
+    log("sitemap", sm.split("/").pop(), "anime:", byAnime.size);
+    await sleep(150);
   }
-  // urutkan episode per anime secara natural
-  for (const [k, list] of byAnime) {
+  for (const list of byAnime.values()) {
     list.sort((a, b) => {
       const na = parseFloat((a.match(/-episode-([0-9.]+)$/) || [])[1] || "0");
       const nb = parseFloat((b.match(/-episode-([0-9.]+)$/) || [])[1] || "0");
@@ -125,30 +109,37 @@ async function scanEpisodes() {
 function epTitle(epSlug) {
   const num = (epSlug.match(/-episode-([0-9.]+)$/) || [])[1];
   if (num) return "Episode " + num;
-  const tail = epSlug.replace(/^nonton-/, "").replace(/-/g, " ");
-  return tail.replace(/\b\w/g, (c) => c.toUpperCase());
+  return epSlug.replace(/^nonton-/, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function titleFromSlug(slug) {
+  return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim();
 }
 
 async function main() {
   const started = Date.now();
-  const MAX_CATALOG_PAGES = parseInt(process.env.MAX_CATALOG_PAGES || "20", 10);
-  const MAX_ANIME = parseInt(process.env.MAX_ANIME || "200", 10);
+  const ONGOING_PAGES = parseInt(process.env.ONGOING_PAGES || "30", 10);
+  const DONE_PAGES = parseInt(process.env.DONE_PAGES || "60", 10);
+  const MAX_ANIME = parseInt(process.env.MAX_ANIME || "400", 10);
   const report = { ok: false, catalog: 0, animes: 0, episodes: 0, detailFails: 0, watchFails: 0, sample: "", error: "" };
 
   try {
-    const fromCards = await scanCatalogCards(3);
-    const fromSitemap = await scanCatalogSitemap();
+    const ongoing = await scanArchive("/anime-sedang-tayang-terbaru/", "Ongoing", ONGOING_PAGES);
+    const done = await scanArchive("/selesai-tayang/", "Completed", DONE_PAGES);
+    const epMap = await scanEpisodes();
+    log("katalog: ongoing", ongoing.size, "| selesai", done.size, "| sitemap anime", epMap.size);
+
     const catalog = new Map();
-    for (const [k, v] of fromSitemap) catalog.set(k, v);
-    for (const [k, v] of fromCards) {
-      const cur = catalog.get(k);
-      catalog.set(k, cur ? Object.assign({}, cur, { title: v.title || cur.title, poster: v.poster || cur.poster, type: v.type || cur.type, latest_episode: v.latest_episode || cur.latest_episode }) : v);
-    }
+    for (const [k, v] of ongoing) catalog.set(k, v);
+    for (const [k, v] of done) if (!catalog.has(k)) catalog.set(k, v);
     report.catalog = catalog.size;
     if (catalog.size === 0) throw new Error("Katalog animasu tidak terbaca");
 
-    const epMap = await scanEpisodes();
-    log("anime dari sitemap:", epMap.size);
+    // anime yang punya episode di sitemap tapi tidak ada di arsip -> masukkan juga
+    for (const [slug] of epMap) {
+      if (catalog.size >= MAX_ANIME) break;
+      if (!catalog.has(slug)) catalog.set(slug, { slug, title: titleFromSlug(slug), type: "TV", latest_episode: "", poster: "", status: "Ongoing" });
+    }
 
     const animes = [];
     const episodes = [];
@@ -156,36 +147,27 @@ async function main() {
 
     for (const slug of slugs) {
       const c = catalog.get(slug);
-      let eps = epMap.get(slug) || [];
-      // fallback: tebak dari episode terbaru di kartu
-      if (eps.length === 0 && c.latest_episode) {
-        const n = (c.latest_episode.match(/([0-9.]+)/) || [])[1];
-        if (n) eps = [slug + "-episode-" + n];
-      }
+      const eps = epMap.get(slug) || [];
+      const latest = c.latest_episode || (eps.length ? epTitle(eps[eps.length - 1]) : "");
       animes.push({
         slug,
         title: c.title || titleFromSlug(slug),
-        poster: c.poster,
-        type: c.type,
-        status: "Ongoing",
-        latest_episode: c.latest_episode || (eps.length ? epTitle(eps[eps.length - 1]) : ""),
+        poster: c.poster || "",
+        type: c.type || "TV",
+        status: c.status || "Ongoing",
+        latest_episode: latest,
         synopsis: "",
         rating: "",
         genres: "",
       });
       for (const epSlug of eps) {
-        const num = (epSlug.match(/-episode-([0-9.]+)$/) || [])[1] || "";
         episodes.push({
           anime_slug: slug,
-          episode_number: num || epTitle(epSlug),
+          episode_number: (epSlug.match(/-episode-([0-9.]+)$/) || [])[1] || epTitle(epSlug),
           episode_title: epTitle(epSlug),
           episode_slug: epSlug,
-          // player: halaman animasu asli dalam iframe (tanpa X-Frame-Options)
           stream_url: BASE + "/" + epSlug + "/",
-          servers_json: JSON.stringify([
-            { name: "Animasu", url: BASE + "/" + epSlug + "/" },
-            { name: "Animasu (cadangan)", url: "https://v2.animasu.work/" + epSlug + "/" },
-          ]),
+          servers_json: JSON.stringify([{ name: "Animasu", url: BASE + "/" + epSlug + "/" }]),
         });
       }
     }
@@ -193,15 +175,16 @@ async function main() {
     report.animes = animes.length;
     report.episodes = episodes.length;
 
-    for (let i = 0; i < animes.length; i += 20) {
-      const r = await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify({ animes: animes.slice(i, i + 20), episodes: [] }) });
+    for (let i = 0; i < animes.length; i += 25) {
+      const r = await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify({ animes: animes.slice(i, i + 25), episodes: [] }) });
       log("push anime", i, r.status);
+      if (!r.ok) throw new Error("push anime gagal " + r.status);
     }
     for (let i = 0; i < episodes.length; i += 80) {
       const r = await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify({ animes: [], episodes: episodes.slice(i, i + 80) }) });
-      log("push episode", i, "->", r.status);
-      if (!r.ok) throw new Error("push gagal " + r.status + " " + (await r.text()));
+      if (!r.ok) throw new Error("push episode gagal " + r.status);
     }
+    log("push episode selesai:", episodes.length);
 
     report.ok = true;
     report.durasi_detik = Math.round((Date.now() - started) / 1000);
@@ -218,7 +201,3 @@ async function main() {
 }
 
 main();
-
-// trigger
-
-// run2

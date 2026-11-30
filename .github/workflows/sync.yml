@@ -1,7 +1,7 @@
 name: Auto Sync Animasu
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,6 +23,7 @@ jobs:
           node-version: "20"
       - name: Jalankan scraper
         env:
-          MAX_CATALOG_PAGES: "20"
-          MAX_ANIME: "200"
+          ONGOING_PAGES: "30"
+          DONE_PAGES: "60"
+          MAX_ANIME: "400"
         run: node sync.js

@@ -15,7 +15,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +24,6 @@ jobs:
       - name: Jalankan scraper
         env:
           ONGOING_PAGES: "30"
-          DONE_PAGES: "500"
-          MAX_ANIME: "2500"
+          DONE_PAGES: "520"
+          MAX_ANIME: "5200"
         run: node sync.js

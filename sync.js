@@ -154,7 +154,7 @@ async function main() {
   const pruneTs = new Date(started).toISOString().slice(0, 19).replace("T", " ");
   const ONGOING_PAGES = parseInt(process.env.ONGOING_PAGES || "30", 10);
   const DONE_PAGES = parseInt(process.env.DONE_PAGES || "500", 10);
-  const MAX_ANIME = parseInt(process.env.MAX_ANIME || "2500", 10);
+  const MAX_ANIME = parseInt(process.env.MAX_ANIME || "5000", 10);
   const report = { ok: false, catalog: 0, animes: 0, episodes: 0, detailFails: 0, watchFails: 0, sample: "", error: "" };
 
   try {

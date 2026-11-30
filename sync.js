@@ -177,7 +177,7 @@ async function main() {
     const episodes = [];
     let doneCount = 0, noCat = 0;
 
-    await pool(slugs, 8, async (slug) => {
+    await pool(slugs, 8, async (slug, idx) => {
       const c = catalog.get(slug);
       const cat = cats.get(slug);
       let eps = [];
@@ -190,6 +190,7 @@ async function main() {
       const latest = lastEp || c.latest_episode || "";
       animes.push({
         slug,
+        sort_rank: idx,
         title: c.title || (cat && cat.name) || titleFromSlug(slug),
         poster: c.poster || "",
         type: c.type || "TV",

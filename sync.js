@@ -1,1 +1,226 @@
-Ly8gQXV0byBTeW5jIEFuaW1hc3UgLT4gS2Vtb25BbmltZSAoUnVucyAxMDAlIG9uIENsb3VkIHZpYSBHaXRIdWIgQWN0aW9ucykKY29uc3QgVEFSR0VUX0FQSSA9ICJodHRwczovL2tlbW9uYmFsaS5iaWQvYXBpL3B1c2gtYW5pbWUiOwpjb25zdCBTWU5DX0tFWSA9ICJrZW1vbmJhbGktc2VjcmV0LWFuaW1lLXN5bmMtMjAyNiI7Cgphc3luYyBmdW5jdGlvbiBydW4oKSB7CiAgY29uc29sZS5sb2coIk1lbXVsYWkgQ2xvdWQgU2NyYXBlciBBbmltYXN1Li4uIik7CiAgY29uc3QgdXNlckFnZW50ID0gIk1vemlsbGEvNS4wIChXaW5kb3dzIE5UIDEwLjA7IFdpbjY0OyB4NjQpIEFwcGxlV2ViS2l0LzUzNy4zNiAoS0hUTUwsIGxpa2UgR2Vja28pIENocm9tZS8xMjIuMC4wLjAgU2FmYXJpLzUzNy4zNiI7CiAgCiAgY29uc3QgcmVzID0gYXdhaXQgZmV0Y2goImh0dHBzOi8vYW5pbWFzdS5sb3ZlLyIsIHsKICAgIGhlYWRlcnM6IHsgIlVzZXItQWdlbnQiOiB1c2VyQWdlbnQgfQogIH0pOwoKICBpZiAoIXJlcy5vaykgewogICAgdGhyb3cgbmV3IEVycm9yKCJIVFRQIGVycm9yICIgKyByZXMuc3RhdHVzKTsKICB9CgogIGNvbnN0IGh0bWwgPSBhd2FpdCByZXMudGV4dCgpOwogIGNvbnN0IGFydGljbGVSZWdleCA9IC88ZGl2IGNsYXNzPSJicyI+XHMqPGRpdiBjbGFzcz0iYnN4Ij5ccyo8YSBocmVmPSJodHRwczpcL1wvYW5pbWFzdVwubG92ZVwvYW5pbWVcLyhbXi8iXSspXC8iW14+XSp0aXRsZT0iKFteIl0qKSI+W1xzXFNdKj88ZGl2IGNsYXNzPSJ0eXBlelteIl0qIj4oW148XSopPFwvZGl2Pltcc1xTXSo/PHNwYW4gY2xhc3M9ImVweCI+KFtePF0qKTxcL3NwYW4+W1xzXFNdKj88aW1nIHNyYz0iKFteIl0rKSJbXj5dKmFsdD0iKFteIl0qKSJbXHNcU10qPzxkaXYgY2xhc3M9InR0Ij5ccyooW148XSspXHMqPFwvZGl2Pi9nOwoKICBjb25zdCBhbmltZXMgPSBbXTsKICBsZXQgbWF0Y2g7CiAgd2hpbGUgKChtYXRjaCA9IGFydGljbGVSZWdleC5leGVjKGh0bWwpKSAhPT0gbnVsbCkgewogICAgY29uc3Qgc2x1ZyA9IG1hdGNoWzFdOwogICAgY29uc3QgdHlwZSA9IG1hdGNoWzNdIHx8ICdUVic7CiAgICBjb25zdCBlcCA9IG1hdGNoWzRdIHx8ICcnOwogICAgY29uc3QgcG9zdGVyID0gbWF0Y2hbNV07CiAgICBjb25zdCB0aXRsZSA9IG1hdGNoWzddID8gbWF0Y2hbN10udHJpbSgpIDogKG1hdGNoWzZdIHx8IHNsdWcpOwogICAgYW5pbWVzLnB1c2goeyBzbHVnLCB0aXRsZSwgdHlwZSwgbGF0ZXN0X2VwaXNvZGU6IGVwLCBwb3N0ZXIgfSk7CiAgfQoKICBjb25zb2xlLmxvZyhgRGl0ZW11a2FuICR7YW5pbWVzLmxlbmd0aH0gYW5pbWUgZGkgaG9tZXBhZ2UuYCk7CgogIGNvbnN0IGRldGFpbGVkQW5pbWVzID0gW107CiAgY29uc3QgZXBpc29kZXMgPSBbXTsKCiAgLy8gU2NyYXBlIGRldGFpbCBhbmltZSAmIGVwaXNvZGVzCiAgZm9yIChjb25zdCBhIG9mIGFuaW1lcy5zbGljZSgwLCAxMCkpIHsKICAgIHRyeSB7CiAgICAgIGNvbnN0IGRldGFpbFJlcyA9IGF3YWl0IGZldGNoKGBodHRwczovL2FuaW1hc3UubG92ZS9hbmltZS8ke2Euc2x1Z30vYCwgeyBoZWFkZXJzOiB7ICJVc2VyLUFnZW50IjogdXNlckFnZW50IH0gfSk7CiAgICAgIGlmICghZGV0YWlsUmVzLm9rKSBjb250aW51ZTsKICAgICAgY29uc3QgZGV0YWlsSHRtbCA9IGF3YWl0IGRldGFpbFJlcy50ZXh0KCk7CgogICAgICBjb25zdCBzeW5NYXRjaCA9IGRldGFpbEh0bWwubWF0Y2goLzxkaXYgaXRlbXByb3A9ImFydGljbGVCb2R5Ij5bXHNcU10qPzxwPihbXHNcU10qPyk8XC9wPi8pOwogICAgICBjb25zdCBzeW5vcHNpcyA9IHN5bk1hdGNoID8gc3luTWF0Y2hbMV0ucmVwbGFjZSgvPFtePl0rPi9nLCAiIikudHJpbSgpIDogIiI7CgogICAgICBjb25zdCByYXRpbmdNYXRjaCA9IGRldGFpbEh0bWwubWF0Y2goL1JhdGluZ1xzKihbMC05XC5dKykvKTsKICAgICAgY29uc3QgcmF0aW5nID0gcmF0aW5nTWF0Y2ggPyByYXRpbmdNYXRjaFsxXSA6ICI2LjUiOwoKICAgICAgY29uc3QgZ2VucmVNYXRjaGVzID0gWy4uLmRldGFpbEh0bWwubWF0Y2hBbGwoLzxhIGhyZWY9Imh0dHBzOlwvXC9hbmltYXN1XC5sb3ZlXC9nZW5yZVwvW14vIl0rXC8iW14+XSo+KFtePF0rKTxcL2E+L2cpXTsKICAgICAgY29uc3QgZ2VucmVzID0gZ2VucmVNYXRjaGVzLm1hcChnID0+IGdbMV0udHJpbSgpKS5qb2luKCIsICIpOwoKICAgICAgZGV0YWlsZWRBbmltZXMucHVzaCh7CiAgICAgICAgLi4uYSwKICAgICAgICBzeW5vcHNpcywKICAgICAgICByYXRpbmcsCiAgICAgICAgZ2VucmVzCiAgICAgIH0pOwoKICAgICAgY29uc3QgZXBSZWdleCA9IC9ocmVmPSJodHRwczpcL1wvYW5pbWFzdVwubG92ZVwvbm9udG9uLShbXi8iXSspXC8iW14+XSo+KFtePF0rKTxcL2E+L2c7CiAgICAgIGxldCBlcE1hdGNoOwogICAgICBjb25zdCBlcExpc3QgPSBbXTsKICAgICAgd2hpbGUgKChlcE1hdGNoID0gZXBSZWdleC5leGVjKGRldGFpbEh0bWwpKSAhPT0gbnVsbCkgewogICAgICAgIGVwTGlzdC5wdXNoKHsgZXBTbHVnOiBlcE1hdGNoWzFdLCBlcFRpdGxlOiBlcE1hdGNoWzJdLnRyaW0oKSB9KTsKICAgICAgfQoKICAgICAgZm9yIChjb25zdCBlcCBvZiBlcExpc3Quc2xpY2UoMCwgMikpIHsKICAgICAgICB0cnkgewogICAgICAgICAgY29uc3Qgd2F0Y2hSZXMgPSBhd2FpdCBmZXRjaChgaHR0cHM6Ly9hbmltYXN1LmxvdmUvbm9udG9uLSR7ZXAuZXBTbHVnfS9gLCB7IGhlYWRlcnM6IHsgIlVzZXItQWdlbnQiOiB1c2VyQWdlbnQgfSB9KTsKICAgICAgICAgIGlmICghd2F0Y2hSZXMub2spIGNvbnRpbnVlOwogICAgICAgICAgY29uc3Qgd2F0Y2hIdG1sID0gYXdhaXQgd2F0Y2hSZXMudGV4dCgpOwoKICAgICAgICAgIGxldCBzdHJlYW1VcmwgPSAiIjsKICAgICAgICAgIGNvbnN0IGRlZmF1bHRFbWJlZE1hdGNoID0gd2F0Y2hIdG1sLm1hdGNoKC88ZGl2IGNsYXNzPSJwbGF5ZXItZW1iZWQiIGlkPSJwZW1iZWQiPlxzKjxpZnJhbWVbXj5dK3NyYz0iKFteIl0rKSIvKTsKICAgICAgICAgIGlmIChkZWZhdWx0RW1iZWRNYXRjaCkgc3RyZWFtVXJsID0gZGVmYXVsdEVtYmVkTWF0Y2hbMV07CgogICAgICAgICAgY29uc3Qgc2VydmVycyA9IFtdOwogICAgICAgICAgaWYgKHN0cmVhbVVybCkgc2VydmVycy5wdXNoKHsgbmFtZTogIlNlcnZlciBVdGFtYSIsIHVybDogc3RyZWFtVXJsIH0pOwoKICAgICAgICAgIGNvbnN0IG1pcnJvck1hdGNoID0gd2F0Y2hIdG1sLm1hdGNoKC88c2VsZWN0IGNsYXNzPSJtaXJyb3IiW14+XSo+KFtcc1xTXSo/KTxcL3NlbGVjdD4vKTsKICAgICAgICAgIGlmIChtaXJyb3JNYXRjaCkgewogICAgICAgICAgICBjb25zdCBvcHRzID0gWy4uLm1pcnJvck1hdGNoWzFdLm1hdGNoQWxsKC88b3B0aW9uIHZhbHVlPSIoW14iXSspIltePl0qPihbXjxdKyk8XC9vcHRpb24+L2cpXTsKICAgICAgICAgICAgZm9yIChjb25zdCBvcHQgb2Ygb3B0cykgewogICAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgICBjb25zdCBkZWNvZGVkID0gQnVmZmVyLmZyb20ob3B0WzFdLCAnYmFzZTY0JykudG9TdHJpbmcoJ3V0Zi04Jyk7CiAgICAgICAgICAgICAgICBjb25zdCBzcmNNYXRjaCA9IGRlY29kZWQubWF0Y2goL3NyYz0iKFteIl0rKSIvKTsKICAgICAgICAgICAgICAgIGlmIChzcmNNYXRjaCkgc2VydmVycy5wdXNoKHsgbmFtZTogb3B0WzJdLnRyaW0oKSwgdXJsOiBzcmNNYXRjaFsxXSB9KTsKICAgICAgICAgICAgICB9IGNhdGNoKGUpIHt9CiAgICAgICAgICAgIH0KICAgICAgICAgIH0KCiAgICAgICAgICBlcGlzb2Rlcy5wdXNoKHsKICAgICAgICAgICAgYW5pbWVfc2x1ZzogYS5zbHVnLAogICAgICAgICAgICBlcGlzb2RlX251bWJlcjogZXAuZXBUaXRsZSwKICAgICAgICAgICAgZXBpc29kZV90aXRsZTogZXAuZXBUaXRsZSwKICAgICAgICAgICAgZXBpc29kZV9zbHVnOiBlcC5lcFNsdWcsCiAgICAgICAgICAgIHN0cmVhbV91cmw6IHN0cmVhbVVybCwKICAgICAgICAgICAgc2VydmVyc19qc29uOiBKU09OLnN0cmluZ2lmeShzZXJ2ZXJzKQogICAgICAgICAgfSk7CiAgICAgICAgfSBjYXRjaChlKSB7fQogICAgICB9CiAgICB9IGNhdGNoKGVycikgewogICAgICBjb25zb2xlLmVycm9yKGBFcnIgZGV0YWlsICR7YS5zbHVnfTpgLCBlcnIubWVzc2FnZSk7CiAgICB9CiAgfQoKICBjb25zb2xlLmxvZyhgTWVuZ2lyaW0gJHtkZXRhaWxlZEFuaW1lcy5sZW5ndGh9IGFuaW1lcyBkYW4gJHtlcGlzb2Rlcy5sZW5ndGh9IGVwaXNvZGVzIGtlICR7VEFSR0VUX0FQSX0uLi5gKTsKCiAgY29uc3QgcHVzaFJlcyA9IGF3YWl0IGZldGNoKFRBUkdFVF9BUEksIHsKICAgIG1ldGhvZDogIlBPU1QiLAogICAgaGVhZGVyczogewogICAgICAiQ29udGVudC1UeXBlIjogImFwcGxpY2F0aW9uL2pzb24iLAogICAgICAiQXV0aG9yaXphdGlvbiI6ICJCZWFyZXIgIiArIFNZTkNfS0VZCiAgICB9LAogICAgYm9keTogSlNPTi5zdHJpbmdpZnkoeyBhbmltZXM6IGRldGFpbGVkQW5pbWVzLCBlcGlzb2RlcyB9KQogIH0pOwoKICBjb25zdCBwdXNoSnNvbiA9IGF3YWl0IHB1c2hSZXMuanNvbigpOwogIGNvbnNvbGUubG9nKCJIYXNpbCBQdXNoOiIsIHB1c2hKc29uKTsKfQoKcnVuKCkuY2F0Y2goZXJyID0+IHsKICBjb25zb2xlLmVycm9yKCJGYXRhbDoiLCBlcnIpOwogIHByb2Nlc3MuZXhpdCgxKTsKfSk7Cg==
+// Auto Sync Animasu -> KemonAnime (100% cloud, GitHub Actions)
+const BASE = "https://animasu.love";
+const TARGET_API = "https://kemonbali.bid/api/push-anime";
+const LOG_API = "https://kemonbali.bid/api/sync-log";
+const SYNC_KEY = "kemonbali-secret-anime-sync-2026";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+const log = (...a) => console.log(new Date().toISOString(), ...a);
+
+async function get(url) {
+  const r = await fetch(url, {
+    headers: {
+      "User-Agent": UA,
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+      "Referer": BASE + "/",
+    },
+  });
+  return { status: r.status, html: r.ok ? await r.text() : "" };
+}
+
+function decodeEntities(s) {
+  return (s || "")
+    .replace(/&amp;/g, "&").replace(/&#0?39;/g, "'").replace(/&#8217;/g, "'")
+    .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&#8211;/g, "-").replace(/&#8212;/g, "-").replace(/&nbsp;/g, " ")
+    .replace(/&#(\d+);/g, (m, d) => String.fromCharCode(parseInt(d, 10)));
+}
+
+const strip = (s) => decodeEntities((s || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+
+// ---------- 1. Katalog dari halaman daftar anime (banyak halaman) ----------
+async function collectCatalog(maxPages) {
+  const seen = new Map();
+  for (let p = 1; p <= maxPages; p++) {
+    const url = p === 1 ? BASE + "/pencarian/?urutan=update" : BASE + "/pencarian/page/" + p + "/?urutan=update";
+    const { status, html } = await get(url);
+    log("katalog halaman", p, "status", status, "panjang", html.length);
+    if (!html) break;
+    let found = 0;
+    const re = /<div class="bs">\s*<div class="bsx">\s*<a href="https:\/\/animasu\.love\/anime\/([^\/"]+)\/"[^>]*title="([^"]*)"[\s\S]*?<div class="typez([^"]*)">([^<]*)<\/div>[\s\S]*?<span class="epx">([^<]*)<\/span>[\s\S]*?<img src="([^"]+)"[\s\S]*?<div class="tt">\s*([^<]+?)\s*<\/div>/g;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+      const slug = m[1];
+      if (seen.has(slug)) continue;
+      seen.set(slug, {
+        slug,
+        title: strip(m[7]) || strip(m[2]) || slug,
+        type: strip(m[4]) || "TV",
+        latest_episode: strip(m[5]),
+        poster: m[6],
+      });
+      found++;
+    }
+    log("halaman", p, "anime baru:", found, "total:", seen.size);
+    if (found === 0) break;
+  }
+  return [...seen.values()];
+}
+
+// ---------- 2. Detail anime + SEMUA episode ----------
+function parseDetail(html, slug) {
+  const out = { synopsis: "", rating: "", genres: "", status: "", type: "", poster: "", title: "", episodes: [] };
+
+  const h1 = html.match(/<h1 itemprop="headline">([\s\S]*?)<\/h1>/);
+  if (h1) out.title = strip(h1[1]).replace(/\s*Sub Indo\s*$/i, "").trim();
+
+  const img = html.match(/<div class="thumb"[\s\S]*?<img[^>]+src="([^"]+)"/) || html.match(/<img width="\d+" height="\d+" src="([^"]+)" class="attachment-post-thumbnail/);
+  if (img) out.poster = img[1];
+
+  const syn = html.match(/<span class="desc" itemprop="mainContentOfPage">([\s\S]*?)<\/span>/);
+  if (syn) out.synopsis = strip(syn[1]).slice(0, 1200);
+
+  const rate = html.match(/Rating\s*([0-9.]+)/);
+  if (rate) out.rating = rate[1];
+
+  const genres = [...html.matchAll(/<a href="https:\/\/animasu\.love\/genre\/[^\/"]+\/"[^>]*>([^<]+)<\/a>/g)].map((g) => strip(g[1]));
+  out.genres = [...new Set(genres)].join(", ");
+
+  const st = html.match(/<b>Status:<\/b>\s*(?:<[^>]+>)*\s*([^<]+)/);
+  if (st) out.status = strip(st[1]).replace(/[^A-Za-z ]/g, "").trim();
+
+  const jn = html.match(/<b>Jenis:<\/b>\s*([^<]+)/);
+  if (jn) out.type = strip(jn[1]);
+
+  // daftar episode: <ul id="daftarepisode"> ... semua <a href=".../nonton-<slug>/">Episode N</a>
+  const block = html.match(/<ul id="daftarepisode"[\s\S]*?<\/ul>/);
+  if (block) {
+    const re = /<a href="https:\/\/animasu\.love\/nonton-([^\/"]+)\/"[^>]*>([^<]+)<\/a>/g;
+    let m;
+    const seen = new Set();
+    while ((m = re.exec(block[0])) !== null) {
+      const epSlug = m[1];
+      if (seen.has(epSlug)) continue;
+      seen.add(epSlug);
+      const epTitle = strip(m[2]) || epSlug;
+      const numMatch = epTitle.match(/(\d+(?:\.\d+)?)/);
+      out.episodes.push({
+        episode_slug: epSlug,
+        episode_title: epTitle,
+        episode_number: numMatch ? numMatch[1] : epTitle,
+        sortKey: numMatch ? parseFloat(numMatch[1]) : 0,
+      });
+    }
+  }
+  out.episodes.sort((a, b) => a.sortKey - b.sortKey);
+  return out;
+}
+
+// ---------- 3. Halaman nonton: player + semua mirror ----------
+function parseWatch(html) {
+  const servers = [];
+  let main = "";
+  const pm = html.match(/<div class="player-embed" id="pembed">\s*<iframe[^>]+src="([^"]+)"/);
+  if (pm) main = decodeEntities(pm[1]);
+
+  const sel = html.match(/<select class="mirror"[\s\S]*?<\/select>/);
+  if (sel) {
+    const re = /<option value="([^"]+)"[^>]*>([\s\S]*?)<\/option>/g;
+    let m;
+    while ((m = re.exec(sel[0])) !== null) {
+      if (!m[1]) continue;
+      const label = strip(m[2]);
+      let decoded = "";
+      try { decoded = Buffer.from(m[1], "base64").toString("utf-8"); } catch (e) { continue; }
+      const src = decoded.match(/src="([^"]+)"/);
+      if (!src) continue;
+      const url = decodeEntities(src[1]);
+      if (!url || servers.some((s) => s.url === url)) continue;
+      servers.push({ name: label || "Server " + (servers.length + 1), url });
+    }
+  }
+  if (main && !servers.some((s) => s.url === main)) servers.unshift({ name: "Server Utama", url: main });
+  return { stream_url: main || (servers[0] ? servers[0].url : ""), servers };
+}
+
+async function main() {
+  const started = Date.now();
+  const maxPages = parseInt(process.env.MAX_PAGES || "3", 10);
+  const maxAnime = parseInt(process.env.MAX_ANIME || "30", 10);
+  const maxEpsPerAnime = parseInt(process.env.MAX_EPS || "60", 10);
+
+  const report = { ok: false, catalog: 0, animes: 0, episodes: 0, detailFails: 0, watchFails: 0, sample: "", error: "" };
+
+  try {
+    const home = await get(BASE + "/");
+    log("homepage status", home.status, "panjang", home.html.length);
+    report.sample = home.html.slice(0, 120);
+    if (!home.html) throw new Error("Animasu tidak bisa diakses dari runner (status " + home.status + ")");
+
+    const catalog = await collectCatalog(maxPages);
+    report.catalog = catalog.length;
+    log("total anime katalog:", catalog.length);
+    if (catalog.length === 0) throw new Error("Katalog kosong - selector berubah");
+
+    const animes = [];
+    const episodes = [];
+    const targets = catalog.slice(0, maxAnime);
+
+    for (let i = 0; i < targets.length; i++) {
+      const a = targets[i];
+      const d = await get(BASE + "/anime/" + a.slug + "/");
+      if (!d.html) { report.detailFails++; log("detail gagal", a.slug, d.status); continue; }
+      const det = parseDetail(d.html, a.slug);
+      const eps = det.episodes.slice(0, maxEpsPerAnime);
+      const latest = eps.length ? "Episode " + eps[eps.length - 1].episode_number : a.latest_episode;
+
+      animes.push({
+        slug: a.slug,
+        title: det.title || a.title,
+        poster: det.poster || a.poster,
+        type: det.type || a.type,
+        status: det.status || "Ongoing",
+        latest_episode: latest,
+        synopsis: det.synopsis,
+        rating: det.rating,
+        genres: det.genres,
+      });
+
+      for (const ep of eps) {
+        const w = await get(BASE + "/nonton-" + ep.episode_slug + "/");
+        if (!w.html) { report.watchFails++; episodes.push({ anime_slug: a.slug, episode_number: ep.episode_number, episode_title: ep.episode_title, episode_slug: ep.episode_slug, stream_url: "", servers_json: "[]" }); continue; }
+        const pw = parseWatch(w.html);
+        episodes.push({ anime_slug: a.slug, episode_number: ep.episode_number, episode_title: ep.episode_title, episode_slug: ep.episode_slug, stream_url: pw.stream_url, servers_json: JSON.stringify(pw.servers) });
+      }
+      log("[" + (i + 1) + "/" + targets.length + "]", a.slug, "episode:", eps.length, "server:", episodes.filter(e => e.anime_slug === a.slug).reduce((n, e) => n + (JSON.parse(e.servers_json).length), 0));
+    }
+
+    report.animes = animes.length;
+    report.episodes = episodes.length;
+
+    // kirim per batch agar tidak kena limit
+    for (let i = 0; i < episodes.length; i += 40) {
+      const batch = episodes.slice(i, i + 40);
+      const res = await fetch(TARGET_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY },
+        body: JSON.stringify({ animes: i === 0 ? animes : [], episodes: batch }),
+      });
+      log("push batch", i, "->", res.status, await res.text());
+      if (!res.ok) throw new Error("push gagal " + res.status);
+    }
+    if (episodes.length === 0 && animes.length) {
+      await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify({ animes, episodes: [] }) });
+    }
+
+    report.ok = true;
+    report.durasi_detik = Math.round((Date.now() - started) / 1000);
+    log("SELESAI", JSON.stringify(report));
+  } catch (err) {
+    report.error = String(err && err.message ? err.message : err);
+    report.sample = report.sample || "";
+    log("GAGAL:", report.error);
+    process.exitCode = 1;
+  } finally {
+    try {
+      await fetch(LOG_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY },
+        body: JSON.stringify(report),
+      });
+    } catch (e) { log("log push gagal", String(e)); }
+  }
+}
+
+main();

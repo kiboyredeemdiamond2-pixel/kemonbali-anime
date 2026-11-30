@@ -160,6 +160,24 @@ async function dbState(slugs) {
   return map;
 }
 
+async function haveEps(slugs) {
+  const have = new Set();
+  for (let i = 0; i < slugs.length; i += 90) {
+    const chunk = slugs.slice(i, i + 90);
+    try {
+      const r = await fetch("https://kemonbali.bid/api/have-eps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY },
+        body: JSON.stringify({ slugs: chunk }),
+      });
+      if (!r.ok) continue;
+      const j = await r.json();
+      for (const s of j.have || []) have.add(s);
+    } catch (e) {}
+  }
+  return have;
+}
+
 async function push(payload) {
   const r = await fetch(TARGET_API, {
     method: "POST",
@@ -287,8 +305,16 @@ async function main() {
       }
     }
 
+    // saring episode yang sudah ada di DB -> hanya kirim yang baru
+    let finalEps = episodes;
+    if (!DRY && !FORCE && episodes.length) {
+      const have = await haveEps(episodes.map(function (e) { return e.episode_slug; }));
+      finalEps = episodes.filter(function (e) { return !have.has(e.episode_slug); });
+      log("episode sudah ada:", have.size, "-> kirim:", finalEps.length);
+    }
+
     report.animes = animes.length;
-    report.episodes = episodes.length;
+    report.episodes = finalEps.length;
     log("dikirim anime:", animes.length, "| episode baru:", episodes.length, "| dilewati:", report.skipped);
 
     if (DRY) { log("DRY: tidak menulis. anime:", animes.length, "episode:", episodes.length); report.ok = true; report.durasi_detik = Math.round((Date.now() - started) / 1000); return; }
@@ -296,8 +322,8 @@ async function main() {
       await push({ animes: animes.slice(i, i + 60), episodes: [] });
       if (i % 1200 === 0) log("push anime", i);
     }
-    for (let i = 0; i < episodes.length; i += 100) {
-      await push({ animes: [], episodes: episodes.slice(i, i + 100) });
+    for (let i = 0; i < finalEps.length; i += 100) {
+      await push({ animes: [], episodes: finalEps.slice(i, i + 100) });
       if (i % 5000 === 0 && i > 0) log("push episode", i);
     }
     log("push selesai");

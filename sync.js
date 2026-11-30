@@ -105,7 +105,7 @@ async function scanCategories() {
     const res = await getJsonRes(BASE + "/wp-json/wp/v2/categories?per_page=100&page=" + p + "&_fields=id,slug,name,count");
     const arr = res.data;
     if (!Array.isArray(arr) || arr.length === 0) break;
-    for (const c of arr) byId.set(c.id, { id: c.id, slug: c.slug, name: strip(c.name), count: c.count });
+    for (const c of arr) { if (Number(c.count) > 0) byId.set(c.id, { id: c.id, slug: c.slug, name: strip(c.name), count: c.count }); }
     if (p % 10 === 0) log("kategori hal", p, "->", byId.size);
     if (arr.length < 100) break;
     await sleep(80);
@@ -177,6 +177,7 @@ async function main() {
   const MAX_ANIME = parseInt(process.env.MAX_ANIME || "6000", 10);
   const MAX_POST_PAGES = parseInt(process.env.MAX_POST_PAGES || "800", 10);
   const FORCE = process.env.FORCE === "1";
+  const DRY = process.env.DRY === "1";
   const report = { ok: false, catalog: 0, animes: 0, episodes: 0, skipped: 0, detailFails: 0, watchFails: 0, sample: "", error: "" };
 
   try {
@@ -239,7 +240,6 @@ async function main() {
     const seen = new Set();
     for (const s of catalog.keys()) { if (!seen.has(s)) { seen.add(s); slugs.push(s); } }
     for (const s of epsByAnime.keys()) { if (!seen.has(s)) { seen.add(s); slugs.push(s); } }
-    for (const s of catBySlug.keys()) { if (!seen.has(s)) { seen.add(s); slugs.push(s); } }
     const limited = slugs.slice(0, MAX_ANIME);
     report.catalog = limited.length;
     log("total anime kandidat:", limited.length);
@@ -291,6 +291,7 @@ async function main() {
     report.episodes = episodes.length;
     log("dikirim anime:", animes.length, "| episode baru:", episodes.length, "| dilewati:", report.skipped);
 
+    if (DRY) { log("DRY: tidak menulis. anime:", animes.length, "episode:", episodes.length); report.ok = true; report.durasi_detik = Math.round((Date.now() - started) / 1000); return; }
     for (let i = 0; i < animes.length; i += 60) {
       await push({ animes: animes.slice(i, i + 60), episodes: [] });
       if (i % 1200 === 0) log("push anime", i);

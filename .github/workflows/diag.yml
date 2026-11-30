@@ -1,0 +1,42 @@
+name: Sync Diagnosa
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Diagnosa akses animasu
+        run: |
+          {
+            echo "# Diagnosa $(date -u)"
+            echo ""
+            echo "## HTTP status animasu"
+            for u in "https://animasu.love/" "https://animasu.love/pencarian/?urutan=update" "https://animasu.love/anime/kanata-kara/"; do
+              code=$(curl -s -o /tmp/out.html -w "%{http_code}" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" "$u")
+              echo "- $u -> $code ($(wc -c < /tmp/out.html) bytes)"
+            done
+            echo ""
+            echo "## Cek sintaks sync.js"
+            node --check sync.js && echo "OK: sintaks valid" || echo "GAGAL: sintaks error"
+            echo ""
+            echo "## Jalankan sync.js"
+            node sync.js 2>&1 | tail -n 60
+            echo "exit=$?"
+          } > diag.md 2>&1
+          cat diag.md
+      - name: Commit hasil
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add diag.md
+          git commit -m "diag: hasil diagnosa sync" || echo "tidak ada perubahan"
+          git push

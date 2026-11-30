@@ -194,6 +194,7 @@ async function main() {
   const DONE_PAGES = parseInt(process.env.DONE_PAGES || "520", 10);
   const MAX_ANIME = parseInt(process.env.MAX_ANIME || "6000", 10);
   const MAX_POST_PAGES = parseInt(process.env.MAX_POST_PAGES || "800", 10);
+  const MAX_EPISODES = parseInt(process.env.MAX_EPISODES || "40000", 10);
   const FORCE = process.env.FORCE === "1";
   const DRY = process.env.DRY === "1";
   const report = { ok: false, catalog: 0, animes: 0, episodes: 0, skipped: 0, detailFails: 0, watchFails: 0, sample: "", error: "" };
@@ -303,6 +304,11 @@ async function main() {
           ]),
         });
       }
+    }
+
+    if (episodes.length > MAX_EPISODES) {
+      log("batasi episode:", episodes.length, "->", MAX_EPISODES);
+      episodes.length = MAX_EPISODES;
     }
 
     // saring episode yang sudah ada di DB -> hanya kirim yang baru

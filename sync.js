@@ -1,4 +1,4 @@
-// Auto Sync Animasu -> KemonAnime (100% cloud, GitHub Actions)
+// Auto Sync Animasu -> KemonAnime (100% cloud, GitHub Actions) v3
 const BASE = "https://animasu.love";
 const TARGET_API = "https://kemonbali.bid/api/push-anime";
 const LOG_API = "https://kemonbali.bid/api/sync-log";

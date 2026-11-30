@@ -1,1 +1,13 @@
-ewogICJuYW1lIjogImtlbW9uYmFsaS1hbmltZSIsCiAgInZlcnNpb24iOiAiMS4wLjAiLAogICJkZXNjcmlwdGlvbiI6ICJLZW1vbkFuaW1lIC0gU3RyZWFtaW5nIEFuaW1lIFN1YiBJbmRvIEF1dG8gU3luYyIsCiAgIm1haW4iOiAic3luYy5qcyIsCiAgInNjcmlwdHMiOiB7CiAgICAic3luYyI6ICJub2RlIHN5bmMuanMiCiAgfSwKICAia2V5d29yZHMiOiBbCiAgICAiYW5pbWUiLAogICAgInN0cmVhbWluZyIsCiAgICAiYW5pbWFzdSIsCiAgICAiY2xvdWRmbGFyZS13b3JrZXJzIiwKICAgICJkMSIKICBdLAogICJhdXRob3IiOiAia2lib3lyZWRlZW1kaWFtb25kMi1waXhlbCIsCiAgImxpY2Vuc2UiOiAiTUlUIgp9
+{
+  "name": "kemonbali-anime-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scraper Animasu untuk KemonAnime (Cloudflare D1)",
+  "main": "sync.js",
+  "scripts": {
+    "sync": "node sync.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

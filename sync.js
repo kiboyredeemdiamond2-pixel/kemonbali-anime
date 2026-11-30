@@ -2,6 +2,7 @@
 // Sumber akurat: arsip (poster/status/tipe) + REST kategori (id anime) + REST posts per kategori (semua episode).
 const BASE = "https://animasu.love";
 const TARGET_API = "https://kemonbali.bid/api/push-anime";
+const STATE_API = "https://kemonbali.bid/api/db-state";
 const LOG_API = "https://kemonbali.bid/api/sync-log";
 const SYNC_KEY = "kemonbali-secret-anime-sync-2026";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -149,13 +150,43 @@ async function pool(items, size, fn) {
   await Promise.all(workers);
 }
 
+// ---------- tanya DB: anime mana yang sudah ada & berapa episodenya ----------
+async function dbState(slugs) {
+  const map = new Map();
+  for (let i = 0; i < slugs.length; i += 80) {
+    const chunk = slugs.slice(i, i + 80);
+    try {
+      const r = await fetch(STATE_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY },
+        body: JSON.stringify({ slugs: chunk }),
+      });
+      if (!r.ok) { log("db-state gagal", r.status); continue; }
+      const j = await r.json();
+      for (const row of j.rows || []) map.set(row.slug, row);
+    } catch (e) { log("db-state err", String(e).slice(0, 60)); }
+  }
+  return map;
+}
+
+async function push(payload) {
+  const r = await fetch(TARGET_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY },
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) throw new Error("push gagal " + r.status + " " + (await r.text()).slice(0, 200));
+  return r.json();
+}
+
 async function main() {
   const started = Date.now();
   const pruneTs = new Date(started).toISOString().slice(0, 19).replace("T", " ");
   const ONGOING_PAGES = parseInt(process.env.ONGOING_PAGES || "30", 10);
   const DONE_PAGES = parseInt(process.env.DONE_PAGES || "500", 10);
-  const MAX_ANIME = parseInt(process.env.MAX_ANIME || "5000", 10);
-  const report = { ok: false, catalog: 0, animes: 0, episodes: 0, detailFails: 0, watchFails: 0, sample: "", error: "" };
+  const MAX_ANIME = parseInt(process.env.MAX_ANIME || "5200", 10);
+  const FORCE = process.env.FORCE === "1";
+  const report = { ok: false, catalog: 0, animes: 0, episodes: 0, skipped: 0, detailFails: 0, watchFails: 0, sample: "", error: "" };
 
   try {
     const ongoing = await scanArchive("/anime-sedang-tayang-terbaru/", "Ongoing", ONGOING_PAGES);
@@ -173,6 +204,8 @@ async function main() {
     log("kategori REST:", cats.size);
 
     const slugs = [...catalog.keys()].slice(0, MAX_ANIME);
+    const state = await dbState(slugs);
+    log("sudah ada di DB:", state.size);
     const animes = [];
     const episodes = [];
     let doneCount = 0, noCat = 0;
@@ -180,14 +213,9 @@ async function main() {
     await pool(slugs, 8, async (slug, idx) => {
       const c = catalog.get(slug);
       const cat = cats.get(slug);
-      let eps = [];
-      if (cat && cat.id) {
-        eps = await episodesOf(cat.id);
-      } else {
-        noCat++;
-      }
-      const lastEp = eps.length ? epLabel(eps[eps.length - 1].slug, eps[eps.length - 1].title) : "";
-      const latest = lastEp || c.latest_episode || "";
+      const known = state.get(slug);
+      const latest = c.latest_episode || "";
+
       animes.push({
         slug,
         sort_rank: idx,
@@ -200,6 +228,21 @@ async function main() {
         rating: "",
         genres: "",
       });
+
+      // skip kalau sudah lengkap dan episode terakhir tidak berubah (hemat kuota tulis D1)
+      if (known && !FORCE && Number(known.n_eps || 0) > 0 && String(known.latest_episode || "") === String(latest)) {
+        report.skipped++;
+        doneCount++;
+        if (doneCount % 200 === 0) log("proses", doneCount + "/" + slugs.length, "episode baru:", episodes.length);
+        return;
+      }
+
+      let eps = [];
+      if (cat && cat.id) {
+        eps = await episodesOf(cat.id);
+      } else {
+        noCat++;
+      }
       for (const e of eps) {
         episodes.push({
           anime_slug: slug,
@@ -221,17 +264,13 @@ async function main() {
     report.episodes = episodes.length;
     log("kategori tidak ditemukan:", noCat, "| anime:", animes.length, "| episode:", episodes.length);
 
-    // push anime
-    for (let i = 0; i < animes.length; i += 40) {
-      const batch = animes.slice(i, i + 40);
-      const payload = { animes: batch, episodes: [] };
-      const r = await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify(payload) });
-      if (!r.ok) throw new Error("push anime gagal " + r.status + " " + (await r.text()));
-      log("push anime", i, r.status);
+    // push anime (upsert hanya menulis bila berubah)
+    for (let i = 0; i < animes.length; i += 60) {
+      await push({ animes: animes.slice(i, i + 60), episodes: [] });
+      if (i % 600 === 0) log("push anime", i);
     }
     for (let i = 0; i < episodes.length; i += 100) {
-      const r = await fetch(TARGET_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + SYNC_KEY }, body: JSON.stringify({ animes: [], episodes: episodes.slice(i, i + 100) }) });
-      if (!r.ok) throw new Error("push episode gagal " + r.status + " " + (await r.text()));
+      await push({ animes: [], episodes: episodes.slice(i, i + 100) });
       if (i % 2000 === 0) log("push episode", i);
     }
     log("push episode selesai:", episodes.length);

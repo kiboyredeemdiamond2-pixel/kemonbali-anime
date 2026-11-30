@@ -276,7 +276,7 @@ async function main() {
       const eps = epsByAnime.get(slug) || [];
       const known = state.get(slug);
 
-      animes.push({
+      const next = {
         slug,
         sort_rank: idx,
         title: c.title || (cat && cat.name) || titleFromSlug(slug),
@@ -287,7 +287,16 @@ async function main() {
         synopsis: "",
         rating: "",
         genres: "",
-      });
+      };
+
+      const changed = !known
+        || String(known.poster || "") !== String(next.poster || "")
+        || String(known.status || "") !== String(next.status || "")
+        || String(known.type || "") !== String(next.type || "")
+        || String(known.latest_episode || "") !== String(next.latest_episode || "")
+        || Number(known.sort_rank === undefined ? -1 : known.sort_rank) !== Number(idx);
+
+      if (changed) animes.push(next);
 
       if (known && Number(known.n_eps || 0) === eps.length && eps.length > 0) { report.skipped++; continue; }
 

@@ -13,13 +13,11 @@ jobs:
     steps:
       - name: Cek akses halaman episode
         run: |
-          echo "== status halaman episode =="
-          curl -s -o /tmp/ep.html -w "%{http_code}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" -H "Accept-Language: id-ID,id;q=0.9" "https://animasu.love/nonton-pokemon-2023-episode-154/"
-          echo "== ukuran =="
-          wc -c /tmp/ep.html
-          echo "== jumlah iframe =="
-          grep -o "<iframe" /tmp/ep.html | wc -l
-          echo "== player ditemukan =="
-          grep -oE "https://www\.blogger\.com/video\.g\?token=[A-Za-z0-9_-]+" /tmp/ep.html | head -2
-          echo "== opsi mirror (base64) =="
-          grep -oE "<option[^>]*value=\"[A-Za-z0-9+/=]{40,}\"" /tmp/ep.html | head -2 | cut -c1-60
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          CODE=$(curl -s -o /tmp/ep.html -w "%{http_code}" -A "$UA" -H "Accept-Language: id-ID,id;q=0.9" "https://animasu.love/nonton-pokemon-2023-episode-154/")
+          SIZE=$(wc -c < /tmp/ep.html)
+          IFR=$(grep -o "<iframe" /tmp/ep.html | wc -l)
+          BLOGGER=$(grep -oE "blogger[.]com/video[.]g" /tmp/ep.html | head -1)
+          OPT=$(grep -cE "<option" /tmp/ep.html)
+          BODY=$(printf '{"ok":true,"catalog":0,"animes":0,"episodes":0,"error":"PROBE2 code=%s size=%s iframe=%s opt=%s blogger=%s","sample":"probe","durasi_detik":0}' "$CODE" "$SIZE" "$IFR" "$OPT" "$BLOGGER")
+          curl -s -X POST "https://kemonbali.bid/api/sync-log" -H "Content-Type: application/json" -H "Authorization: Bearer kemonbali-secret-anime-sync-2026" -d "$BODY" -o /dev/null -w "post=%{http_code}\n"

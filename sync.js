@@ -142,6 +142,33 @@ async function fetchPoster(epSlug) {
   } catch (e) { return ""; }
 }
 
+// Cadangan: AniList dipakai kalau halaman animasu tidak bisa dibuka (mis. IP runner diblokir)
+const anilistCache = new Map();
+async function anilistPoster(title) {
+  const key = String(title || "").toLowerCase().trim();
+  if (!key) return "";
+  if (anilistCache.has(key)) return anilistCache.get(key);
+  let out = "";
+  try {
+    const r = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        query: "query($s:String){Page(perPage:3){media(search:$s,type:ANIME,sort:SEARCH_MATCH){title{romaji english} coverImage{extraLarge}}}}",
+        variables: { s: key },
+      }),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const media = (j.data && j.data.Page && j.data.Page.media) || [];
+      const m = media[0];
+      if (m && m.coverImage) out = m.coverImage.extraLarge || "";
+    }
+  } catch (e) {}
+  anilistCache.set(key, out);
+  return out;
+}
+
 async function pool(items, size, fn) {
   let i = 0;
   const workers = [];
@@ -376,11 +403,11 @@ async function main() {
           const st = state.get(a.slug);
           if (st && st.sample_ep) ep = st.sample_ep;
         }
-        if (!ep) return;
-        const p = await fetchPoster(ep);
+        let p = ep ? await fetchPoster(ep) : "";
+        if (!p) p = await anilistPoster(a.title);
         if (p) { a.poster = p; filled++; }
       });
-      log("poster diisi dari halaman episode:", filled, "dari", needPoster.length);
+      log("poster diisi:", filled, "dari", needPoster.length);
       report.posterFilled = filled;
     }
 

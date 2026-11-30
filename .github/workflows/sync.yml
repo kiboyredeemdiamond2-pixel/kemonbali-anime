@@ -1,8 +1,8 @@
 name: Auto Sync Animasu
 on:
   schedule:
-    # 00:20 UTC (07:20 WIB) - setelah kuota tulis D1 reset
-    - cron: "20 0 * * *"
+    # tiap 6 jam; run pertama setelah kuota tulis D1 reset (00:00 UTC)
+    - cron: "20 0,6,12,18 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -28,5 +28,5 @@ jobs:
           DONE_PAGES: "520"
           MAX_ANIME: "6500"
           MAX_POST_PAGES: "800"
-          MAX_EPISODES: "60000"
+          MAX_EPISODES: "75000"
         run: node sync.js

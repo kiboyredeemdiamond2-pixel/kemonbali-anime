@@ -1,13 +1,14 @@
 name: Auto Sync Animasu
 on:
   schedule:
-    # tiap 6 jam; run pertama setelah kuota tulis D1 reset (00:00 UTC)
-    - cron: "20 0,6,12,18 * * *"
+    # tiap 30 menit; kuota D1 sudah Workers Paid
+    - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - "sync.js"
+      - ".github/workflows/sync.yml"
 
 concurrency:
   group: sync-animasu

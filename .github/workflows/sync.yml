@@ -13,17 +13,14 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "20"
       - name: Jalankan scraper
         env:
-          MAX_PAGES: "3"
-          MAX_ANIME: "30"
-          MAX_EPS: "60"
+          MAX_EPISODES: "300"
+          MAX_ANIME: "40"
         run: node sync.js

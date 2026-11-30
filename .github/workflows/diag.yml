@@ -7,41 +7,10 @@ on:
 jobs:
   diag:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Diagnosa akses animasu
-        run: |
-          {
-            echo "# Diagnosa $(date -u)"
-            echo ""
-            echo "## Status halaman detail dengan variasi header"
-            UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-            U="https://animasu.love/anime/kanata-kara/"
-            echo "- polos: $(curl -s -o /tmp/a -w '%{http_code}' -A "$UA" "$U") ($(wc -c < /tmp/a) bytes)"
-            echo "- referer: $(curl -s -o /tmp/a -w '%{http_code}' -A "$UA" -e "https://animasu.love/" "$U") ($(wc -c < /tmp/a) bytes)"
-            echo "- header penuh: $(curl -s -o /tmp/a -w '%{http_code}' -A "$UA" -e "https://animasu.love/pencarian/?urutan=update" -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8' -H 'Accept-Language: id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7' -H 'Sec-Fetch-Dest: document' -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Site: same-origin' -H 'Upgrade-Insecure-Requests: 1' "$U") ($(wc -c < /tmp/a) bytes)"
-            sleep 3
-            echo "- tanpa slash: $(curl -s -o /tmp/a -w '%{http_code}' -A "$UA" -e "https://animasu.love/" "https://animasu.love/anime/kanata-kara") ($(wc -c < /tmp/a) bytes)"
-            echo "- halaman nonton: $(curl -s -o /tmp/a -w '%{http_code}' -A "$UA" -e "https://animasu.love/anime/kanata-kara/" "https://animasu.love/nonton-kanata-kara-episode-1/") ($(wc -c < /tmp/a) bytes)"
-            echo "- daftar episode via pencarian: $(curl -s -o /tmp/a -w '%{http_code}' -A "$UA" "https://animasu.love/pencarian/?urutan=update&page=2") ($(wc -c < /tmp/a) bytes)"
-            echo ""
-            echo "## Cek sintaks"
-            node --check sync.js && echo "OK: sintaks valid" || echo "GAGAL: sintaks error"
-            echo ""
-            echo "## Jalankan sync.js"
-            node sync.js 2>&1 | tail -n 80
-          } > diag.md 2>&1
-          cat diag.md
-      - name: Commit hasil
-        run: |
-          git config user.name "sync-bot"
-          git config user.email "sync-bot@users.noreply.github.com"
-          git add diag.md
-          git commit -m "diag: hasil diagnosa sync" || echo "tidak ada perubahan"
-          git pull --rebase || true
-          git push || true
+      - name: Probe
+        run: node probe.js

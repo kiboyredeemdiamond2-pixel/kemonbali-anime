@@ -4,28 +4,32 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const tests = [
-  ["?p=240906", "https://animasu.love/?p=240906"],
-  ["?p=240904", "https://animasu.love/?p=240904"],
-  ["?p=242353", "https://animasu.love/?p=242353"],
-  ["?p + header penuh", "https://animasu.love/?p=240906&preview=true"],
-  ["index.php?p=", "https://animasu.love/index.php?p=240906"],
-  ["?page_id", "https://animasu.love/?page_id=240906"],
-  ["?p= via pencarian host", "https://animasu.love/?s=&p=240906"],
-  ["REST single", "https://animasu.love/wp-json/wp/v2/posts/240906"],
-  ["REST categories", "https://animasu.love/wp-json/wp/v2/categories?per_page=5"],
+  ["wp-json index", "https://animasu.love/wp-json/"],
+  ["sitemap index", "https://animasu.love/wp-sitemap.xml"],
+  ["sitemap posts", "https://animasu.love/wp-sitemap-posts-post-1.xml"],
+  ["sitemap index2", "https://animasu.love/sitemap_index.xml"],
+  ["kategori", "https://animasu.love/wp-json/wp/v2/categories?per_page=5&_fields=id,name,slug,count"],
+  ["v2.animasu.work", "https://v2.animasu.work/"],
+  ["v2 detail", "https://v2.animasu.work/anime/kanata-kara/"],
+  ["animasu.me", "https://animasu.me/"],
+  ["animasu.cc", "https://animasu.cc/"],
+  ["animasu.net", "https://animasu.net/"],
+  ["detail ?x=1", "https://animasu.love/anime/kanata-kara/?x=1"],
+  ["detail http", "http://animasu.love/anime/kanata-kara/"],
+  ["nonton ?x=1", "https://animasu.love/nonton-kanata-kara-episode-1/?x=1"],
 ];
 
 async function main() {
   const out = [];
   for (const [name, url] of tests) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": UA, "Accept": "text/html,application/json,*/*", "Accept-Language": "id-ID,id;q=0.9" }, redirect: "follow" });
+      const r = await fetch(url, { headers: { "User-Agent": UA, "Accept": "*/*", "Accept-Language": "id-ID,id;q=0.9" }, redirect: "follow" });
       const t = await r.text();
-      out.push({ name, status: r.status, bytes: t.length, embed: /pembed/.test(t), daftar: /daftarepisode/.test(t), title: (t.match(/<title>([^<]*)<\/title>/) || [])[1] || t.slice(0, 60) });
-    } catch (e) { out.push({ name, error: String(e.message || e) }); }
-    await sleep(2500);
+      out.push({ name, status: r.status, bytes: t.length, embed: /pembed/.test(t), daftar: /daftarepisode/.test(t), url: t.slice(0, 80).replace(/\s+/g, " ") });
+    } catch (e) { out.push({ name, error: String(e.message || e).slice(0, 80) }); }
+    await sleep(1500);
   }
   console.log(JSON.stringify(out, null, 1));
-  await fetch(LOG_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + KEY }, body: JSON.stringify({ ok: false, catalog: 0, animes: 0, episodes: 0, error: "PROBE2 " + JSON.stringify(out), sample: "probe" }) });
+  await fetch(LOG_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + KEY }, body: JSON.stringify({ ok: false, catalog: 0, animes: 0, episodes: 0, error: "PROBE3 " + JSON.stringify(out), sample: "probe" }) });
 }
 main();

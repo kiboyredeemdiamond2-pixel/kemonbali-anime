@@ -22,9 +22,11 @@ async function getText(url, tries = 4) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url, { headers: H, redirect: "follow" });
+      if (process.env.DEBUG) log("GET", r.status, url.slice(0, 90));
       if (r.status === 429 || r.status >= 500) { await sleep(2500 * (i + 1)); continue; }
-      if (!r.ok) return "";
+      if (!r.ok) { if (process.env.DEBUG) { const b = await r.text(); log("BODY", b.slice(0, 200).replace(/\s+/g, " ")); } return ""; }
       const t = await r.text();
+      if (process.env.DEBUG) log("LEN", t.length, (t.match(/<title>([^<]*)<\/title>/)||[])[1]);
       if (t.indexOf("Just a moment") > -1) { await sleep(4000 * (i + 1)); continue; }
       return t;
     } catch (e) { await sleep(1500 * (i + 1)); }
@@ -126,7 +128,7 @@ const slugs = [];
 const re = /<loc>https:\/\/v2\.samehadaku\.how\/anime\/([^<]+?)<\/loc>/g;
 let mm;
 while ((mm = re.exec(idx))) slugs.push(decodeURIComponent(mm[1].replace(/\/$/, "")));
-log("sitemap anime:", slugs.length);
+log("sitemap anime:", slugs.length, "html=" + idx.length);
 if (!slugs.length) process.exit(1);
 
 const list = slugs.slice(0, LIMIT);

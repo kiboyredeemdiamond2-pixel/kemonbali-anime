@@ -1,0 +1,26 @@
+name: Sync Samehadaku v2
+on:
+  workflow_dispatch:
+    inputs:
+      max_anime:
+        description: "Batas jumlah anime (0 = semua)"
+        default: "0"
+  schedule:
+    - cron: "0 */6 * * *"
+concurrency:
+  group: sd-v2
+  cancel-in-progress: false
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Crawl
+        env:
+          MAX_ANIME: ${{ github.event.inputs.max_anime || '0' }}
+          CONC: "4"
+        run: node sd-v2.mjs
